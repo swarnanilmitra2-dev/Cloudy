@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Cloudy | Live Weather Forecast & City Weather Maps</title>
+
+    <meta name="description" content="Explore live weather conditions, temperature, humidity, wind speed, forecasts and interactive city weather maps with Cloudy.">
+
+    <meta id="themeColorMeta" name="theme-color" content="#101013">
+
+    <meta name="robots" content="index, follow">
+
+    <link rel="canonical" href="https://example.com/">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Apply saved theme immediately before first paint -->
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem("skyview-theme");
+            if (savedTheme === "light") {
+                document.documentElement.setAttribute("data-theme", "light");
+            }
+        })();
+    </script>
+</head>
+
+<body>
+
+    <main class="dashboard">
+
+        <!-- TOP NAVIGATION -->
+
+        <header class="topbar">
+
+            <div class="top-left">
+
+                <label class="theme-switch" for="themeToggle" aria-label="Toggle light and dark mode">
+                    <input type="checkbox" id="themeToggle">
+                    <span class="theme-slider">
+                        <span class="sun-icon" aria-hidden="true">☀</span>
+                        <span class="moon-icon" aria-hidden="true">☾</span>
+                    </span>
+                </label>
+
+                <div class="location-label">
+                    <span>⌖</span>
+                    <span id="cityLabel">Detecting location...</span>
+                </div>
+
+            </div>
+
+            <form id="searchForm" class="search">
+
+                <span>⌕</span>
+
+                <input
+                    id="searchInput"
+                    type="search"
+                    placeholder="Search city..."
+                    aria-label="Search city"
+                    autocomplete="off"
+                >
+
+                <button type="submit" aria-label="Search city">
+                    →
+                </button>
+
+            </form>
+
+            <div class="top-right">
+
+                <button
+                    class="unit-toggle"
+                    type="button"
+                    aria-label="Toggle temperature unit"
+                    onclick="window.dispatchEvent(new Event('toggleWeatherUnit'))"
+                >
+                    <span>°C / °F</span>
+                </button>
+
+                <div class="profile">
+                    <span>☁</span>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- WEATHER FORECAST NAVIGATION -->
+
+        <div class="forecast-heading">
+
+            <div class="forecast-tabs">
+                <span class="muted">Today</span>
+                <span class="muted">Tomorrow</span>
+                <span class="selected">Next 5 Days</span>
+            </div>
+
+            <div class="forecast-label">
+                LIVE WEATHER FORECAST
+            </div>
+
+        </div>
+
+
+        <!-- MAIN FORECAST AREA -->
+
+        <section class="forecast-layout">
+
+            <!-- CURRENT WEATHER -->
+
+            <section class="current-card">
+
+                <div class="current-top">
+
+                    <span id="currentDay">TODAY</span>
+
+                    <span id="currentTime">--:--</span>
+
+                </div>
+
+                <div class="current-main">
+
+                    <div>
+
+                        <h1 id="nowTemp">--°</h1>
+
+                        <p id="nowDesc">Loading weather...</p>
+
+                    </div>
+
+                    <span id="nowIcon" class="current-icon">☀️</span>
+
+                </div>
+
+                <p id="nowHL" class="high-low">
+                    H: --° &nbsp; L: --°
+                </p>
+
+                <div class="current-divider"></div>
+
+                <div class="current-details">
+
+                    <span>Feels like</span>
+                    <strong id="dFeels">--</strong>
+
+                    <span>Wind</span>
+                    <strong id="dWind">--</strong>
+
+                    <span>Humidity</span>
+                    <strong id="dHumidity">--</strong>
+
+                    <span>Pressure</span>
+                    <strong id="dPressure">--</strong>
+
+                </div>
+
+            </section>
+
+
+            <!-- DAILY FORECAST -->
+
+            <section class="forecast-section">
+
+                <div class="section-heading">
+
+                    <h2>Next Days</h2>
+
+                    <span>5-day forecast</span>
+
+                </div>
+
+                <div id="days" class="days" aria-label="Daily weather forecast">
+
+                    <div class="loading-card">Loading forecast...</div>
+
+                </div>
+
+            </section>
+
+
+            <!-- RAIN CHANCE CHART -->
+
+            <section class="rain-card">
+
+                <div class="section-heading">
+
+                    <h2>Chance Of Rain</h2>
+
+                    <span>Forecast</span>
+
+                </div>
+
+                <div class="rain-legend">
+                    <span>Rain probability</span>
+                    <span class="rain-dot"></span>
+                </div>
+
+                <svg
+                    id="rainChart"
+                    viewBox="0 0 320 190"
+                    role="img"
+                    aria-label="Rain probability forecast"
+                >
+
+                    <text x="5" y="35">100%</text>
+                    <text x="5" y="90">50%</text>
+                    <text x="5" y="145">0%</text>
+
+                </svg>
+
+            </section>
+
+        </section>
+
+
+        <!-- LOWER DASHBOARD -->
+
+        <section class="lower-layout">
+
+
+            <!-- WEATHER OVERVIEW -->
+
+            <section class="overview">
+
+                <div class="section-heading overview-heading">
+
+                    <h2>Today's Overview</h2>
+
+                    <span>Live weather insights</span>
+
+                </div>
+
+
+                <div class="overview-grid">
+
+
+                    <!-- WIND CARD -->
+
+                    <article class="metric-card">
+
+                        <h3>Wind Status</h3>
+
+                        <div class="wind-visual">
+
+                            <div class="wind-bars">
+                                <i></i><i></i><i></i><i></i>
+                                <i></i><i></i><i></i><i></i>
+                                <i></i><i></i><i></i><i></i>
+                                <i></i><i></i><i></i>
+                            </div>
+
+                        </div>
+
+                        <div class="metric-footer">
+
+                            <strong id="dWind">--</strong>
+
+                            <span>Wind speed</span>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- HUMIDITY CARD -->
+
+                    <article class="metric-card">
+
+                        <h3>Humidity</h3>
+
+                        <div class="metric-icon">
+                            <svg viewBox="0 0 100 80" aria-hidden="true">
+                                <path d="M12 52 C12 35 28 25 43 30 C48 13 73 12 82 30 C98 34 99 58 84 65 H25 C17 65 12 60 12 52Z"/>
+                                <path d="M72 15 C72 15 82 4 82 0 C82 0 94 14 82 20 C77 22 72 19 72 15Z"/>
+                            </svg>
+                        </div>
+
+                        <div class="metric-footer">
+
+                            <strong id="dHumidity">--</strong>
+
+                            <span>Relative humidity</span>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- VISIBILITY CARD -->
+
+                    <article class="metric-card">
+
+                        <h3>Visibility</h3>
+
+                        <div class="metric-icon visibility-icon">
+                            <span>☁</span>
+                        </div>
+
+                        <div class="metric-footer">
+
+                            <strong id="dVis">--</strong>
+
+                            <span>Visibility distance</span>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- CLOUDINESS CARD -->
+
+                    <article class="metric-card">
+
+                        <h3>Cloudiness</h3>
+
+                        <div class="metric-icon">
+                            <span>☁</span>
+                        </div>
+
+                        <div class="metric-footer">
+
+                            <strong id="dClouds">--</strong>
+
+                            <span>Cloud coverage</span>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+
+            <!-- CITY MAP -->
+
+            <section class="map-card">
+
+                <div class="map-heading">
+
+                    <div>
+
+                        <h2>Explore City Map</h2>
+
+                        <p>Explore your city's surroundings</p>
+
+                    </div>
+
+                    <span class="map-pin">⌖</span>
+
+                </div>
+
+                <div class="map-container">
+
+                    <iframe
+                        id="cityMap"
+                        title="Interactive map of the selected weather city"
+                        src="https://www.openstreetmap.org/export/embed.html?bbox=88.2,22.4,88.5,22.7&layer=mapnik"
+                        loading="lazy"
+                        referrerpolicy="no-referrer"
+                    ></iframe>
+
+                    <a
+                        id="openMap"
+                        href="https://www.openstreetmap.org/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Explore Full Map ↗
+                    </a>
+
+                </div>
+
+                <div class="map-footer">
+
+                    <span id="mapCity">Kolkata</span>
+
+                    <span>OpenStreetMap</span>
+
+                </div>
+
+            </section>
+
+
+            <!-- OTHER CITIES -->
+
+            <section class="other-cities">
+
+                <div class="section-heading">
+
+                    <h2>Other Cities</h2>
+
+                    <span>Popular locations</span>
+
+                </div>
+
+                <div id="popular" class="popular-list">
+
+                    <div class="loading-card">Loading cities...</div>
+
+                </div>
+
+            </section>
+
+        </section>
+
+
+        <!-- STATUS -->
+
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+
+
+        <!-- HIDDEN EXISTING CHART FOR JS COMPATIBILITY -->
+
+        <svg id="chart" viewBox="0 0 600 220" hidden></svg>
+
+        <section class="hidden-details" aria-hidden="true">
+
+            <span id="dFeels">--</span>
+            <span id="dWind">--</span>
+            <span id="dHumidity">--</span>
+            <span id="dClouds">--</span>
+            <span id="dVis">--</span>
+            <span id="dPressure">--</span>
+
+        </section>
+
+
+        <!-- ORIGINAL APP NAVIGATION / PAGES -->
+
+        <aside class="sidebar" hidden>
+
+            <nav>
+                <a href="#">Home</a>
+                <a href="#">Forecast</a>
+                <a href="#">Maps</a>
+                <a href="#">Favorites</a>
+                <a href="#">Settings</a>
+            </nav>
+
+        </aside>
+
+
+        <!-- FOOTER -->
+
+        <footer class="dashboard-footer">
+
+            <div class="footer-brand">
+                <strong>Cloudy</strong>
+                <span>Built by <b>Swarnanil Mitra</b></span>
+            </div>
+
+            <ul class="footer-points">
+                <li>Test &amp; Prototype Build</li>
+                <li>Live Weather API &amp; Geolocation</li>
+                <li>Vanilla HTML, CSS &amp; JS</li>
+            </ul>
+
+        </footer>
+
+    </main>
+
+
+    <!-- Theme Switch Controller -->
+    <script>
+        (function () {
+            const toggle = document.getElementById("themeToggle");
+            const root = document.documentElement;
+            const metaTheme = document.getElementById("themeColorMeta");
+
+            function applyTheme(theme) {
+                const isLight = theme === "light";
+                if (isLight) {
+                    root.setAttribute("data-theme", "light");
+                    if (metaTheme) metaTheme.setAttribute("content", "#eef2f6");
+                } else {
+                    root.removeAttribute("data-theme");
+                    if (metaTheme) metaTheme.setAttribute("content", "#101013");
+                }
+                // Clear any inline background that script.js might apply
+                document.body.style.background = "";
+                document.body.style.backgroundColor = "";
+                if (toggle) toggle.checked = isLight;
+            }
+
+            // Initialize switch state on page load
+            applyTheme(localStorage.getItem("skyview-theme") === "light" ? "light" : "dark");
+
+            // Listen for toggle changes
+            toggle?.addEventListener("change", function () {
+                const nextTheme = this.checked ? "light" : "dark";
+                localStorage.setItem("skyview-theme", nextTheme);
+                applyTheme(nextTheme);
+            });
+        })();
+    </script>
+
+    <script src="script.js" defer></script>
+
+</body>
+</html>
