@@ -268,3 +268,12 @@ app.listen(PORT, () => {
     console.log(`Weather API: ${API_KEY ? "Configured" : "Missing API KEY"}`);
     console.log("------------------------------------");
 });
+app.use(express.static(path.join(__dirname, "public"), {
+    etag: true,
+    maxAge: 0,
+    setHeaders: (res, filePath) => {
+        if (filePath.endsWith(".html") || filePath.endsWith(".js")) {
+            res.setHeader("Cache-Control", "no-cache");
+        }
+    }
+}));
