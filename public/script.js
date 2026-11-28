@@ -578,53 +578,77 @@ function toggleTemperatureUnit() {
     showStatus(`Temperature unit changed to °${temperatureUnit}.`);
 }
 
-
 /* ============================================================
 16. GEOLOCATION (AUTO-PROMPT & DEVICE LOCATION)
 ============================================================ */
 
-function loadMyLocation(fallbackToDefault = false) {
+async function loadMyLocation(fallbackToDefault = false) {
     if (!navigator.geolocation) {
         showStatus("Geolocation is not supported by this browser.", true);
-        if (fallbackToDefault) {
-            loadCity(DEFAULT_CITY);
-        }
+        if (fallbackToDefault) loadCity(DEFAULT_CITY);
         return;
+    }
+
+    // Check if the user previously blocked location in browser settings
+    if (navigator.permissions && navigator.permissions.query) {
+        try {
+            const permission = await navigator.permissions.query({ name: "geolocation" });
+            if (permission.state === "denied") {
+                showStatus("Location is blocked in your browser settings. Showing default city.", true);
+                if (fallbackToDefault && !currentWeather) loadCity(DEFAULT_CITY);
+                return;
+            }
+        } catch {
+            // Ignore if browser doesn't support permissions query for geolocation
+        }
     }
 
     showStatus("Requesting location permission...");
 
+    const handleSuccess = (position) => {
+        const { latitude, longitude } = position.coords;
+        loadCity({
+            lat: latitude,
+            lon: longitude
+        });
+    };
+
+    const handleError = (error) => {
+        let message = "Unable to detect your location.";
+
+        if (error.code === 1) {
+            message = "Location permission denied. Showing default city.";
+        } else if (error.code === 2) {
+            message = "Location unavailable. Check device location settings.";
+        } else if (error.code === 3) {
+            message = "Location request timed out. Showing default city.";
+        }
+
+        showStatus(message, true);
+
+        if (fallbackToDefault && !currentWeather) {
+            loadCity(DEFAULT_CITY);
+        }
+    };
+
+    // Try high accuracy first; if it times out on a desktop/laptop, fall back to standard accuracy
     navigator.geolocation.getCurrentPosition(
-        position => {
-            const { latitude, longitude } = position.coords;
-
-            loadCity({
-                lat: latitude,
-                lon: longitude
-            });
-        },
-        error => {
-            let message = "Unable to detect your location.";
-
-            if (error.code === 1) {
-                message = "Location permission denied. Showing default city.";
-            } else if (error.code === 2) {
-                message = "Your location is unavailable. Showing default city.";
-            } else if (error.code === 3) {
-                message = "Location request timed out. Showing default city.";
-            }
-
-            showStatus(message, true);
-
-            // Load fallback city on startup so dashboard isn't empty
-            if (fallbackToDefault && !currentWeather) {
-                loadCity(DEFAULT_CITY);
+        handleSuccess,
+        (error) => {
+            if (error.code === 3) {
+                navigator.geolocation.getCurrentPosition(handleSuccess, handleError, {
+                    enableHighAccuracy: false,
+                    timeout: 8000,
+                    maximumAge: 0
+                });
+            } else {
+                handleError(error);
             }
         },
         {
             enableHighAccuracy: true,
-            timeout: 10000,
-            maximumAge: 300000
+            timeout: 6000,
+            maximumAge: 0 // Always fetch fresh coordinates instead of 5-minute-old cache
         }
     );
 }
